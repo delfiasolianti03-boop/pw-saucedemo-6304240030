@@ -52,9 +52,42 @@ test.describe("Belanja & checkout", () => {
 
   test("urutkan harga dari termurah", async ({ loggedIn, inventoryPage }) => {
     await inventoryPage.sortBy("lohi");
-    const teks = await inventoryPage.itemPrices.allTextContents(); // ["$7.99", ...]
+    const teks = await inventoryPage.itemPrices.allTextContents();
     const harga = teks.map((t) => parseFloat(t.replace("$", "")));
     const urut = [...harga].sort((a, b) => a - b);
     expect(harga).toEqual(urut);
+  });
+
+  test("tambah 2 produk lalu hapus satu per satu sampai badge hilang", async ({
+    loggedIn,
+    inventoryPage,
+  }) => {
+    await inventoryPage.addToCart("Sauce Labs Backpack");
+    await inventoryPage.addToCart("Sauce Labs Bike Light");
+    await expect(inventoryPage.cartBadge).toHaveText("2");
+
+    await inventoryPage.removeFromCart("Sauce Labs Backpack");
+    await expect(inventoryPage.cartBadge).toHaveText("1");
+
+    await inventoryPage.removeFromCart("Sauce Labs Bike Light");
+    await expect(inventoryPage.cartBadge).toBeHidden();
+  });
+
+  test("urutkan nama dari Z ke A", async ({ loggedIn, inventoryPage }) => {
+    await inventoryPage.sortBy("za");
+    const nama = await inventoryPage.itemNames.allTextContents();
+    const urutZa = [...nama].sort((a, b) => b.localeCompare(a));
+    expect(nama).toEqual(urutZa);
+  });
+
+  test("urutkan harga dari tertinggi ke terendah", async ({
+    loggedIn,
+    inventoryPage,
+  }) => {
+    await inventoryPage.sortBy("hilo");
+    const teks = await inventoryPage.itemPrices.allTextContents();
+    const harga = teks.map((t) => parseFloat(t.replace("$", "")));
+    const urutHilo = [...harga].sort((a, b) => b - a);
+    expect(harga).toEqual(urutHilo);
   });
 });
