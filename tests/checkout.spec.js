@@ -26,7 +26,7 @@ test.describe("Belanja & checkout", () => {
     await checkoutPage.finish();
 
     await expect(checkoutPage.completeHeader).toHaveText(
-      "Thank you for your order!",
+      "Terima kasih!",
     );
   });
 
